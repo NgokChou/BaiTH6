@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống bán hàng SOA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand-title">Hệ thống Bán hàng SOA</h1>
+      <div class="auth-controls">
+        <span id="user-badge" class="user-badge" hidden></span>
+        <button type="button" id="btn-open-auth" class="btn btn-primary">Đăng nhập</button>
+        <button type="button" id="btn-logout" class="btn btn-secondary" hidden>Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <section class="workspace">
+      <div class="tablist" role="tablist" aria-label="Chức năng bán hàng">
+        <button type="button" role="tab" id="tab-shop" aria-selected="true" tabindex="0" data-panel="panel-shop">Mua hàng</button>
+        <button type="button" role="tab" id="tab-orders" aria-selected="false" tabindex="-1" data-panel="panel-orders">Đơn hàng</button>
+        <button type="button" role="tab" id="tab-reports" aria-selected="false" tabindex="-1" data-panel="panel-reports">Thống kê bán hàng</button>
+      </div>
+
+      <div id="panel-shop" role="tabpanel" aria-labelledby="tab-shop" tabindex="0">
+        <div class="panel-body">
+          <div class="section-head">
+            <h2>Danh sách sản phẩm</h2>
+            <button type="button" id="btn-reload-products" class="btn btn-secondary">Tải lại</button>
+          </div>
+
+          <div class="checkout-grid">
+            <div>
+              <search class="search-bar">
+                <form id="search-form" action="#panel-shop" method="GET">
+                  <label for="search-input" class="visually-hidden">Tìm sản phẩm</label>
+                  <input type="search" id="search-input" name="q" placeholder="Tìm sản phẩm theo tên..." spellcheck="false">
+                </form>
+              </search>
+              <div id="product-list" class="catalog-grid">
+                <p class="empty-state">Đăng nhập để tải danh sách sản phẩm.</p>
+              </div>
+            </div>
+
+            <aside class="card">
+              <div class="card-head">
+                <h3>Giỏ hàng</h3>
+                <button type="button" id="btn-clear-cart" class="btn-link">Xóa giỏ</button>
+              </div>
+
+              <div id="cart-list" class="cart-list">
+                <p class="empty-state">Chưa chọn sản phẩm.</p>
+              </div>
+
+              <div class="cart-total">
+                <span>Tổng tiền</span>
+                <strong id="cart-total-value" class="mono">0 ₫</strong>
+              </div>
+
+              <form id="order-form" method="POST" novalidate>
+                <div class="field">
+                  <label for="customer-name">Tên khách hàng</label>
+                  <input type="text" id="customer-name" name="customer_name" autocomplete="name" required>
+                </div>
+                <div class="field">
+                  <label for="customer-email">Email khách hàng</label>
+                  <input type="email" id="customer-email" name="customer_email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required>
+                </div>
+                <div class="field">
+                  <label for="cost-ratio">Tỷ lệ giá gốc khi lập báo cáo (0.1 - 1.0)</label>
+                  <input type="number" id="cost-ratio" name="cost_ratio" min="0.1" max="1" step="0.05" value="0.70">
+                </div>
+                <button type="submit" id="btn-place-order" class="btn btn-primary btn-full">Đặt hàng</button>
+              </form>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" hidden="until-found">
+        <div class="panel-body">
+          <div class="section-head">
+            <h2>Danh sách đơn hàng</h2>
+            <button type="button" id="btn-reload-orders" class="btn btn-secondary">Tải lại</button>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="orders-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="orders-caption" class="visually-hidden">Danh sách đơn hàng</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Mã đơn</th>
+                  <th scope="col">Khách hàng</th>
+                  <th scope="col">Sản phẩm</th>
+                  <th scope="col">Tổng tiền</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr><td colspan="6" class="empty-cell">Chưa có đơn hàng.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden="until-found">
+        <div class="panel-body">
+          <div class="section-head">
+            <h2>Thống kê bán hàng</h2>
+            <button type="button" id="btn-reload-reports" class="btn btn-secondary">Tải lại</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Tổng doanh thu</span>
+              <strong id="kpi-revenue" class="kpi-value mono">0 ₫</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Tổng chi phí</span>
+              <strong id="kpi-cost" class="kpi-value mono">0 ₫</strong>
+            </div>
+            <div class="kpi-card kpi-profit">
+              <span class="kpi-label">Tổng lợi nhuận</span>
+              <strong id="kpi-profit" class="kpi-value mono">0 ₫</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Tổng đã bán</span>
+              <strong id="kpi-sold" class="kpi-value mono">0</strong>
+            </div>
+          </div>
+
+          <h3>Báo cáo theo đơn hàng</h3>
+          <div tabindex="0" role="region" aria-labelledby="order-reports-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="order-reports-caption" class="visually-hidden">Báo cáo đơn hàng</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Mã đơn</th>
+                  <th scope="col">Khách hàng</th>
+                  <th scope="col">Doanh thu</th>
+                  <th scope="col">Chi phí</th>
+                  <th scope="col">Lợi nhuận</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="order-reports-tbody">
+                <tr><td colspan="7" class="empty-cell">Chưa có báo cáo đơn hàng.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Báo cáo theo sản phẩm</h3>
+          <div tabindex="0" role="region" aria-labelledby="product-reports-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="product-reports-caption" class="visually-hidden">Báo cáo sản phẩm</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Sản phẩm</th>
+                  <th scope="col">Tồn kho</th>
+                  <th scope="col">Đã bán</th>
+                  <th scope="col">Doanh thu</th>
+                  <th scope="col">Chi phí</th>
+                  <th scope="col">Lợi nhuận</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="product-reports-tbody">
+                <tr><td colspan="8" class="empty-cell">Chưa có báo cáo sản phẩm.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="auth-dialog" closedby="any" aria-labelledby="auth-title">
+    <div class="dialog-head">
+      <h1 id="auth-title">Đăng nhập hệ thống</h1>
+      <form method="dialog"><button type="submit" class="icon-close" aria-label="Đóng">×</button></form>
+    </div>
+    <form id="auth-form" method="POST" novalidate>
+      <div class="field">
+        <label for="auth-username">Tên đăng nhập</label>
+        <input type="text" id="auth-username" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" required autofocus value="admin">
+      </div>
+      <div class="field">
+        <label for="auth-password">Mật khẩu</label>
+        <input type="password" id="auth-password" name="password" autocomplete="current-password" required value="123456">
+      </div>
+      <div id="auth-error" class="inline-error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-register" class="btn btn-secondary">Đăng ký</button>
+        <button type="submit" class="btn btn-primary">Đăng nhập</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" closedby="any" aria-labelledby="detail-title">
+    <div class="dialog-head">
+      <h1 id="detail-title">Chi tiết</h1>
+      <form method="dialog"><button type="submit" class="icon-close" aria-label="Đóng">×</button></form>
+    </div>
+    <pre id="detail-body" class="json-pre"></pre>
+    <div class="dialog-actions">
+      <form method="dialog"><button type="submit" class="btn btn-primary" autofocus>Đóng</button></form>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
